@@ -1,0 +1,6 @@
+let x = 100;
+let a = 95;
+while(x >= a) {
+    print x;
+    let x = x - 1;
+}

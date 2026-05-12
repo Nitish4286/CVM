@@ -1,0 +1,27 @@
+# Binaries & build output
+cvm.exe
+cvm
+*.o
+*.obj
+*.out
+build/
+
+# IDE / editor artifacts
+.vscode/
+.idea/
+*.suo
+*.user
+*.sln.docstates
+.vs/
+
+# CMake generated
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile.cmake
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
