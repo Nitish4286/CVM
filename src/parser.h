@@ -24,6 +24,17 @@ struct Identifier : ASTNode {
     explicit Identifier(const std::string& n) : name(n) {}
     std::string typeName() const override { return "Identifier"; }
 };
+struct StringLiteral : ASTNode {
+    std::string value;
+    explicit StringLiteral(const std::string& v) : value(v) {}
+    std::string typeName() const override { return "StringLiteral"; }
+};
+// Unary minus node
+struct UnaryMinus : ASTNode {
+    ASTNodePtr operand;
+    explicit UnaryMinus(ASTNodePtr o) : operand(std::move(o)) {}
+    std::string typeName() const override { return "UnaryMinus"; }
+};
 
 // ── Expression nodes ───────────────────────────────────────────────────────────
 struct BinaryOp : ASTNode {
@@ -69,7 +80,9 @@ struct PrintStmt : ASTNode {
 };
 struct InputStmt : ASTNode {
     std::string variableName;
-    explicit InputStmt(const std::string& n) : variableName(n) {}
+    std::string prompt;          // optional prompt string shown before reading
+    InputStmt(const std::string& n, const std::string& p = "")
+        : variableName(n), prompt(p) {}
     std::string typeName() const override { return "InputStmt"; }
 };
 

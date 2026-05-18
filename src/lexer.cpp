@@ -37,6 +37,31 @@ Token Lexer::readNumber() {
     return makeToken(TokenType::NUMBER, m_source.substr(start, m_pos - start));
 }
 
+Token Lexer::readString() {
+    // Called after the opening '"' has been consumed
+    std::string result;
+    while (!isAtEnd() && peek() != '"') {
+        char c = advance();
+        if (c == '\\') {
+            // simple escape sequences
+            if (!isAtEnd()) {
+                char esc = advance();
+                switch (esc) {
+                    case 'n':  result += '\n'; break;
+                    case 't':  result += '\t'; break;
+                    case '\\': result += '\\'; break;
+                    case '"':  result += '"';  break;
+                    default:   result += esc;   break;
+                }
+            }
+        } else {
+            result += c;
+        }
+    }
+    if (!isAtEnd()) advance(); // consume closing '"'
+    return makeToken(TokenType::STRING, result);
+}
+
 Token Lexer::readIdentifierOrKeyword() {
     size_t start = m_pos;
     while (!isAtEnd() && (std::isalnum(peek()) || peek() == '_')) advance();
@@ -60,6 +85,7 @@ std::vector<Token> Lexer::tokenize() {
         char c = peek();
         if (std::isdigit(c)) { tokens.push_back(readNumber()); continue; }
         if (std::isalpha(c) || c == '_') { tokens.push_back(readIdentifierOrKeyword()); continue; }
+        if (c == '"') { advance(); tokens.push_back(readString()); continue; }
         advance();
         switch (c) {
             case '+': tokens.push_back(makeToken(TokenType::PLUS,      "+")); break;

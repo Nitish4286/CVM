@@ -85,9 +85,14 @@ ASTNodePtr Parser::parsePrintStmt() {
 
 ASTNodePtr Parser::parseInputStmt() {
     advance(); // 'input'
+    // Optional string prompt: input "Enter x:" a;
+    std::string prompt;
+    if (check(TokenType::STRING)) {
+        prompt = advance().value;
+    }
     const Token& name = expect(TokenType::IDENTIFIER, "Expected variable name after 'input'");
     expect(TokenType::SEMICOLON, "Expected ';' after input");
-    return std::make_unique<InputStmt>(name.value);
+    return std::make_unique<InputStmt>(name.value, prompt);
 }
 
 ASTNodePtr Parser::parseExprStatement() {
@@ -129,9 +134,16 @@ ASTNodePtr Parser::parseFactor() {
 
 ASTNodePtr Parser::parsePrimary() {
     if (check(TokenType::NUMBER))     { auto v = std::stoi(advance().value); return std::make_unique<NumberLiteral>(v); }
+    if (check(TokenType::STRING))     { std::string s = advance().value; return std::make_unique<StringLiteral>(s); }
     if (check(TokenType::BOOL_TRUE))  { advance(); return std::make_unique<BoolLiteral>(true); }
     if (check(TokenType::BOOL_FALSE)) { advance(); return std::make_unique<BoolLiteral>(false); }
     if (check(TokenType::IDENTIFIER)) { std::string n = advance().value; return std::make_unique<Identifier>(n); }
+    // Unary minus: -expr
+    if (check(TokenType::MINUS)) {
+        advance();
+        auto operand = parsePrimary();
+        return std::make_unique<UnaryMinus>(std::move(operand));
+    }
     if (match(TokenType::LPAREN)) {
         auto expr = parseExpr();
         expect(TokenType::RPAREN, "Expected ')'");

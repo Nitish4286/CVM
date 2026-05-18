@@ -1,5 +1,6 @@
 #include "vm.h"
 #include <iostream>
+#include <limits>
 #include <cstdlib>
 
 void VM::push(Value v) { m_stack.push_back(v); }
@@ -38,6 +39,16 @@ void VM::execute(const Bytecode& code) {
             case OpCode::OP_PUSH_BOOL:
                 push(Value::fromBool(ins.boolArg));
                 break;
+
+            case OpCode::OP_PUSH_STRING:
+                push(Value::fromString(ins.strArg));
+                break;
+
+            case OpCode::OP_NEG: {
+                Value a = pop();
+                push(Value::fromInt(-a.intVal));
+                break;
+            }
 
             case OpCode::OP_ADD: {
                 Value b = pop(), a = pop();
@@ -130,13 +141,22 @@ void VM::execute(const Bytecode& code) {
 
             case OpCode::OP_PRINT: {
                 Value v = pop();
-                if (v.kind == Value::Kind::INT)  std::cout << v.intVal  << "\n";
-                else                              std::cout << (v.boolVal ? "true" : "false") << "\n";
+                if (v.kind == Value::Kind::INT)    std::cout << v.intVal  << "\n";
+                else if (v.kind == Value::Kind::BOOL) std::cout << (v.boolVal ? "true" : "false") << "\n";
+                else                               std::cout << v.strVal  << "\n";
                 break;
             }
             case OpCode::OP_INPUT: {
+                // Print prompt if provided
+                if (!ins.strArg2.empty())
+                    std::cout << ins.strArg2 << std::flush;
                 int32_t n = 0;
-                std::cin >> n;
+                while (!(std::cin >> n)) {
+                    std::cin.clear();
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    std::cerr << "Invalid input. Please enter an integer: ";
+                }
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
                 Value v = Value::fromInt(n);
                 push(v);
                 vars[ins.strArg] = v;

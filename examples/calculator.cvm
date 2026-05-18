@@ -1,0 +1,42 @@
+// ─────────────────────────────────────────────
+//  CVM++ Calculator  (improved)
+//  Now uses real string prompts and proper input.
+//
+//  Operator menu:
+//    1 → Addition       (a + b)
+//    2 → Subtraction    (a - b)
+//    3 → Multiplication (a * b)
+//    4 → Division       (a / b)
+// ─────────────────────────────────────────────
+
+print "=== CVM++ Calculator ===";
+
+input "Enter first number : " a;
+input "Enter second number: " b;
+input "Operator (1=+  2=-  3=*  4=/): " op;
+
+if (op == 1) {
+    let result = a + b;
+    print "Result: ";
+    print result;
+} else {
+    if (op == 2) {
+        let result = a - b;
+        print "Result: ";
+        print result;
+    } else {
+        if (op == 3) {
+            let result = a * b;
+            print "Result: ";
+            print result;
+        } else {
+            if (op == 4) {
+                let result = a / b;
+                print "Result: ";
+                print result;
+            } else {
+                print "Unknown operator! Use 1, 2, 3, or 4.";
+            }
+        }
+    }
+}

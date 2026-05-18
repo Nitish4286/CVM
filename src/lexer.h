@@ -8,6 +8,7 @@
 enum class TokenType {
     // Literals
     NUMBER,        // integer literal, e.g. 42
+    STRING,        // string literal, e.g. "hello"
     BOOL_TRUE,     // keyword  true
     BOOL_FALSE,    // keyword  false
 
@@ -65,6 +66,7 @@ struct Token {
 inline std::string tokenTypeName(TokenType t) {
     switch (t) {
         case TokenType::NUMBER:      return "NUMBER";
+        case TokenType::STRING:      return "STRING";
         case TokenType::BOOL_TRUE:   return "BOOL_TRUE";
         case TokenType::BOOL_FALSE:  return "BOOL_FALSE";
         case TokenType::IDENTIFIER:  return "IDENTIFIER";
@@ -120,5 +122,6 @@ private:
     void        skipWhitespaceAndComments();
     Token       makeToken(TokenType type, const std::string& value) const;
     Token       readNumber();
+    Token       readString();
     Token       readIdentifierOrKeyword();
 };

@@ -42,9 +42,12 @@ void Compiler::compileNode(const ASTNode* node) {
         emit({OpCode::OP_PRINT});
         return;
     }
-    // ── InputStmt ──────────────────────────────────────────────────────────────
+    // ── InputStmt ─────────────────────────────────────────────────────────────────
     if (auto* n = dynamic_cast<const InputStmt*>(node)) {
-        emit({OpCode::OP_INPUT, 0, false, n->variableName});
+        Instruction ins{OpCode::OP_INPUT};
+        ins.strArg  = n->variableName;
+        ins.strArg2 = n->prompt;       // may be empty
+        emit(ins);
         return;
     }
     // ── IfStmt ─────────────────────────────────────────────────────────────────
@@ -81,8 +84,19 @@ void Compiler::compileExpr(const ASTNode* node) {
         emit({OpCode::OP_PUSH_INT, n->value});
         return;
     }
+    if (auto* n = dynamic_cast<const StringLiteral*>(node)) {
+        Instruction ins{OpCode::OP_PUSH_STRING};
+        ins.strArg = n->value;
+        emit(ins);
+        return;
+    }
     if (auto* n = dynamic_cast<const BoolLiteral*>(node)) {
         emit({OpCode::OP_PUSH_BOOL, 0, n->value});
+        return;
+    }
+    if (auto* n = dynamic_cast<const UnaryMinus*>(node)) {
+        compileExpr(n->operand.get());
+        emit({OpCode::OP_NEG});
         return;
     }
     if (auto* n = dynamic_cast<const Identifier*>(node)) {
